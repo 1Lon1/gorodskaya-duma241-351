@@ -9,3 +9,13 @@
 /requirements-dev.txt @1Lon1
 /backend/requirements.txt @1Lon1
 /scripts/ @1Lon1
+
+# Lab 7 — Ansible configuration management
+/lab7-ansible/ @1Lon1
+/lab7-ansible/inventory/ @1Lon1
+/lab7-ansible/roles/ @1Lon1
+/lab7-ansible/playbooks/ @1Lon1
+/lab7-ansible/environments/ @1Lon1
+/lab7-ansible/secrets/ @1Lon1
+/lab7-ansible/ansible.cfg @1Lon1
+/.github/workflows/ansible-ci.yml @1Lon1

@@ -1,0 +1,80 @@
+name: Lab7 Ansible CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'lab7-ansible/**'
+      - '.github/workflows/ansible-ci.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'lab7-ansible/**'
+      - '.github/workflows/ansible-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ansible-validation:
+    name: Validate Ansible configuration
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Ansible
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ansible-core==2.19.11
+          ansible-galaxy collection install ansible.posix
+
+      - name: Check Vault protection
+        run: |
+          if git ls-files --error-unmatch lab7-ansible/secrets/.vault_pass >/dev/null 2>&1; then
+            echo "ERROR: Vault password file is tracked by Git"
+            exit 1
+          fi
+
+          head -n 1 lab7-ansible/secrets/vault.yml | grep -Fx '$ANSIBLE_VAULT;1.1;AES256'
+
+          echo "Vault protection check passed"
+
+      - name: Validate inventory
+        working-directory: lab7-ansible
+        run: ansible-inventory --graph
+
+      - name: Check base playbook syntax
+        working-directory: lab7-ansible
+        run: ansible-playbook playbooks/base.yml --syntax-check
+
+      - name: Check users playbook syntax
+        working-directory: lab7-ansible
+        run: ansible-playbook playbooks/users.yml --syntax-check
+
+      - name: Check database playbook syntax
+        working-directory: lab7-ansible
+        run: ansible-playbook playbooks/database.yml --syntax-check
+
+      - name: Check DEV application playbook syntax
+        working-directory: lab7-ansible
+        run: |
+          ansible-playbook playbooks/app.yml \
+            --syntax-check \
+            -e environment_vars=environments/dev/vars.yml
+
+      - name: Check PROD application playbook syntax
+        working-directory: lab7-ansible
+        run: |
+          ansible-playbook playbooks/app.yml \
+            --syntax-check \
+            -e environment_vars=environments/prod/vars.yml
