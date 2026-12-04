@@ -1,0 +1,4 @@
+---
+app_http_port: 8000
+app_database_host: 192.168.56.20
+app_database_port: 5432

@@ -1,0 +1,17 @@
+---
+- name: Ensure PostgreSQL service is enabled and running
+  ansible.builtin.systemd:
+    name: postgresql@17-main
+    enabled: true
+    state: started
+
+- name: Check PostgreSQL listening port
+  ansible.builtin.command:
+    argv:
+      - pg_lsclusters
+  register: postgresql_cluster_status
+  changed_when: false
+
+- name: Display PostgreSQL cluster status
+  ansible.builtin.debug:
+    var: postgresql_cluster_status.stdout_lines

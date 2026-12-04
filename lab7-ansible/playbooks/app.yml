@@ -1,0 +1,11 @@
+---
+- name: Configure application environment
+  hosts: app_servers
+  become: true
+  gather_facts: true
+
+  vars_files:
+    - "../{{ environment_vars }}"
+
+  roles:
+    - app
