@@ -1,0 +1,4 @@
+---
+deployment_environment: prod
+app_debug: false
+app_log_level: INFO

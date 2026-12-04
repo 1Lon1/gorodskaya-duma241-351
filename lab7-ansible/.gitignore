@@ -1,0 +1,4 @@
+
+# Ansible Vault password files
+secrets/.vault_pass
+secrets/*.vault_pass

@@ -1,0 +1,4 @@
+---
+deployment_environment: dev
+app_debug: true
+app_log_level: DEBUG

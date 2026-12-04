@@ -1,0 +1,16 @@
+---
+ansible_python_interpreter: /usr/bin/python3
+
+base_packages:
+  - ca-certificates
+  - curl
+  - sudo
+  - python3
+
+managed_users:
+  - name: deploy
+    groups: []
+    shell: /bin/bash
+    create_home: true
+
+deploy_ssh_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILjIONFvzrbz/MKQCgvVFUYH0ad5rdDylxuVhd4nkAPA ansible-lab7"

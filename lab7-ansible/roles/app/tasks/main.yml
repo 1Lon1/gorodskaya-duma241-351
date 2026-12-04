@@ -1,0 +1,16 @@
+---
+- name: Ensure application configuration directory exists
+  ansible.builtin.file:
+    path: /etc/gorodskaya-duma
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Generate application environment configuration
+  ansible.builtin.template:
+    src: app.env.j2
+    dest: /etc/gorodskaya-duma/app.env
+    owner: root
+    group: root
+    mode: '0640'

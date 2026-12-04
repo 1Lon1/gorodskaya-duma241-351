@@ -1,0 +1,27 @@
+---
+- name: Ensure managed users exist
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    groups: "{{ item.groups | join(',') }}"
+    append: true
+    shell: "{{ item.shell }}"
+    create_home: "{{ item.create_home }}"
+    state: present
+  loop: "{{ managed_users }}"
+
+- name: Ensure SSH directory exists
+  ansible.builtin.file:
+    path: "/home/{{ item.name }}/.ssh"
+    state: directory
+    owner: "{{ item.name }}"
+    group: "{{ item.name }}"
+    mode: '0700'
+  loop: "{{ managed_users }}"
+
+- name: Install SSH public key for managed users
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    key: "{{ deploy_ssh_public_key }}"
+    state: present
+    manage_dir: false
+  loop: "{{ managed_users }}"
