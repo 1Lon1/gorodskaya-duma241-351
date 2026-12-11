@@ -44,7 +44,7 @@ if [[ -z "$previous" ]]; then
     'from database import Base, engine; import models; Base.metadata.create_all(bind=engine)'
 fi
 
-if "${compose[@]}" up -d --wait --wait-timeout 80 && \
+if "${compose[@]}" up -d --wait --wait-timeout 240 && \
     python3 smoke.py http://192.168.56.10:18088; then
   printf '%s\n' "$candidate" > "$runtime/image.new"
   mv -f -- "$runtime/image.new" "$runtime/image"
@@ -52,7 +52,7 @@ if "${compose[@]}" up -d --wait --wait-timeout 80 && \
 else
   if [[ -n "$previous" ]]; then
     export DUMA_IMAGE="$previous"
-    "${compose[@]}" up -d --no-deps --wait --wait-timeout 80 app
+    "${compose[@]}" up -d --no-deps --wait --wait-timeout 240 app
     python3 smoke.py http://192.168.56.10:18088
     echo "Restored: $previous" >&2
   else
