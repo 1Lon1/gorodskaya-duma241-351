@@ -1,3 +1,5 @@
+import os
+
 import jwt
 import models
 from auth import (
@@ -12,9 +14,11 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from models import Commission, Deputy, User
+from observability import install_observability, record_attendance
 from schemas import (
     AttendanceCreate,
     AttendanceResponse,
+    AttendanceSummary,
     CommissionCreate,
     CommissionResponse,
     DeputyCreate,
@@ -25,11 +29,13 @@ from schemas import (
     UserLogin,
     UserRegister,
 )
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 security = HTTPBearer()
 
-Base.metadata.create_all(bind=engine)
+if os.getenv("DUMA_INIT_SCHEMA", "1") == "1":
+    Base.metadata.create_all(bind=engine)
 
 
 app = FastAPI(
@@ -43,6 +49,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+install_observability(app)
+
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db)
@@ -292,6 +301,7 @@ def create_attendance(
     db.add(new_attendance)
     db.commit()
     db.refresh(new_attendance)
+    record_attendance()
 
     return new_attendance
 
@@ -317,6 +327,29 @@ def get_attendance(
     return db.query(models.Attendance).filter(
         models.Attendance.meeting_id == meeting_id
     ).all()
+
+
+@app.get(
+    "/api/meetings/{meeting_id}/attendance/summary",
+    response_model=AttendanceSummary,
+)
+def get_attendance_summary(meeting_id: int, db: Session = Depends(get_db)):
+    if db.get(models.Meeting, meeting_id) is None:
+        raise HTTPException(status_code=404, detail="Заседание не найдено")
+
+    counts = dict(
+        db.query(models.Attendance.status, func.count(models.Attendance.id))
+        .filter(models.Attendance.meeting_id == meeting_id)
+        .group_by(models.Attendance.status)
+        .all()
+    )
+    return AttendanceSummary(
+        meeting_id=meeting_id,
+        total=sum(counts.values()),
+        by_status=counts,
+    )
+
+
 @app.post("/api/auth/register")
 def register(
     user: UserRegister,

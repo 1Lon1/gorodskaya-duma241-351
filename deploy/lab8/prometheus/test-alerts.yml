@@ -1,0 +1,27 @@
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 10s
+
+tests:
+  - interval: 10s
+    input_series:
+      - series: 'duma_database_ready{job="duma-api",instance="192.168.56.10:18088"}'
+        values: '1 0 0 0 1 1'
+    alert_rule_test:
+      - eval_time: 20s
+        alertname: DumaDatabaseUnavailable
+        exp_alerts: []
+      - eval_time: 30s
+        alertname: DumaDatabaseUnavailable
+        exp_alerts:
+          - exp_labels:
+              job: duma-api
+              instance: 192.168.56.10:18088
+              severity: critical
+            exp_annotations:
+              summary: Duma API cannot query PostgreSQL
+              description: Check /api/ready, the API JSON log, and the PostgreSQL host and port.
+      - eval_time: 40s
+        alertname: DumaDatabaseUnavailable
+        exp_alerts: []

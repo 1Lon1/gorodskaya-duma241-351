@@ -1,0 +1,19 @@
+groups:
+  - name: duma-availability
+    rules:
+      - alert: DumaDatabaseUnavailable
+        expr: duma_database_ready{job="duma-api"} == 0
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Duma API cannot query PostgreSQL"
+          description: "Check /api/ready, the API JSON log, and the PostgreSQL host and port."
+
+      - alert: DumaApiUnreachable
+        expr: up{job="duma-api"} == 0
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus cannot scrape the Duma API"

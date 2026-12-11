@@ -6,3 +6,4 @@ PyJWT
 bcrypt
 python-multipart
 python-dotenv
+prometheus-client==0.25.0
