@@ -19,3 +19,7 @@
 /lab7-ansible/secrets/ @1Lon1
 /lab7-ansible/ansible.cfg @1Lon1
 /.github/workflows/ansible-ci.yml @1Lon1
+
+# Lab 8 — observability and release controls
+/deploy/lab8/ @1Lon1
+/backend/observability.py @1Lon1

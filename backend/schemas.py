@@ -81,3 +81,9 @@ class AttendanceResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class AttendanceSummary(BaseModel):
+    meeting_id: int
+    total: int
+    by_status: dict[str, int]

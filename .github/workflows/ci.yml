@@ -113,7 +113,7 @@ jobs:
         id: app-build
         continue-on-error: true
         run: |
-          docker build -t lab5-api:${{ github.sha }} .
+          docker build --label org.opencontainers.image.revision=${{ github.sha }} -t lab5-api:${{ github.sha }} .
           docker save lab5-api:${{ github.sha }} -o lab5-api.tar
 
       - name: Scan application image with Trivy inside DinD
@@ -180,6 +180,33 @@ jobs:
           fi
 
           echo "All mandatory checks passed"
+
+      - name: Validate Lab 8 monitoring and release configuration
+        run: |
+          DUMA_IMAGE=lab5-api:${{ github.sha }} DUMA_DB_PASSWORD=fixture \
+            DUMA_SECRET_KEY=fixture DUMA_GRAFANA_PASSWORD=fixture \
+            docker compose -f deploy/lab8/compose.yaml config --quiet
+          docker create --name lab8-promtool --entrypoint /bin/promtool \
+            quay.io/prometheus/prometheus:v3.11.3 check config /etc/prometheus/prometheus.yml
+          docker cp "$GITHUB_WORKSPACE/deploy/lab8/prometheus/." lab8-promtool:/etc/prometheus/
+          docker start -a lab8-promtool
+          for script in deploy/lab8/*.sh; do bash -n "$script"; done
+
+      - name: Package the verified application image for staging
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p staging-artifact
+          gzip -1 < lab5-api.tar > staging-artifact/image.tar.gz
+          (cd staging-artifact && sha256sum image.tar.gz > SHA256SUMS)
+
+      - name: Upload the verified staging image
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab8-staging-image-${{ github.sha }}
+          path: staging-artifact/
+          if-no-files-found: error
+          retention-days: 7
 
   publish:
     name: Publish image to GitHub Container Registry
